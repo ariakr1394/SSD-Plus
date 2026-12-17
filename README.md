@@ -22,6 +22,7 @@ SSD+ makes it easy to draw shapes, display text, manage graphical objects, and c
 - Rotate graphical objects.
 - Create animations using simple Python loops.
 - Control the OLED display (ON/OFF).
+- Making text vertical.
 
 ## Requirements
 
