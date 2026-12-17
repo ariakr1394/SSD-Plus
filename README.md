@@ -114,7 +114,7 @@ Returns the initialized SSDP instance.
 
 ## 2. Text
 
-### `write(text, x, y, autoupdate=True, id=None)`
+### `write(text, x, y, autoupdate=True,vertical=True ,id=None)`
 
 Displays text at the specified coordinates.
 
@@ -125,12 +125,13 @@ Displays text at the specified coordinates.
 | `y` | Required | — | Vertical position |
 | `autoupdate` | Optional | `True` | Automatically update the display |
 | `id` | Optional | `None` | Object identifier |
+| `vartical` | Optional | `False` | Making text vertical |
 
 Example:
 
 ```python
 ssdp.write("Hello World", 0, 0)
-ssdp.write("SSD+", 20, 25, id="logo")
+ssdp.write("SSD+", 20, 25, id="logo", vertical=True)
 ```
 
 **Note:** Text uses the built-in MicroPython FrameBuffer font. Custom fonts and font-size selection are not supported.
