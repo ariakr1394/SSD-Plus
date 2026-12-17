@@ -90,7 +90,7 @@ Initializes the OLED display and graphics engine.
 | --------- | ----------- | ------- | ----------- |
 | `scl` | Optional | GP17 | I2C SCL pin |
 | `sda` | Optional | GP16 | I2C SDA pin |
-| `id` | Optional | `0x3C` | I2C device address |
+| `address` | Optional | `0x3C` | I2C device address |
 | `width` | Optional | `128` | Display width |
 | `height` | Optional | `64` | Display height |
 | `freq` | Optional | `400000` | I2C frequency |
@@ -101,7 +101,7 @@ Example:
 ssdp.init(
     scl=17,
     sda=16,
-    id=0x3C,
+    address=0x3C,
     width=128,
     height=64,
     freq=400000
