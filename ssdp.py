@@ -26,13 +26,13 @@ class SSDP:
 
         self._replaying = False
 
-    def init(self, scl=None, sda=None, id=0x3C,
+    def init(self, scl=None, sda=None, address=0x3C,
              width=128, height=64, freq=400000):
 
         self.scl = scl if scl is not None else machine.Pin(17)
         self.sda = sda if sda is not None else machine.Pin(16)
 
-        self.address = id
+        self.address = address
         self.width = width
         self.height = height
         self.freq = freq
