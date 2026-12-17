@@ -132,10 +132,26 @@ class SSDP:
 
         object_id, method, args = obj
 
-        getattr(self, method)(
-            *args,
-            autoupdate=False
-        )
+        # Special handling for write
+        if method == "write":
+
+            text, x, y, vertical = args
+
+            self.write(
+                text,
+                x,
+                y,
+                autoupdate=False,
+                id=object_id,
+                vertical=vertical
+            )
+
+        else:
+
+            getattr(self, method)(
+                *args,
+                autoupdate=False
+            )
 
     def _render_and_send(self):
 
@@ -200,7 +216,7 @@ class SSDP:
         return int(value)
 
     def write(self, text, x, y,
-              autoupdate=True, id=None):
+              autoupdate=True, id=None, vertical=False):
 
         if self.display is None:
             return
@@ -212,13 +228,22 @@ class SSDP:
             self._submit(
                 id,
                 "write",
-                (text, x, y),
+                (text, x, y, vertical),
                 autoupdate
             )
 
             return
 
-        self.display.text(text, x, y, 1)
+        if vertical:
+
+            for char in text:
+
+                self.display.text(char, x, y, 1)
+                y += 8
+
+        else:
+
+            self.display.text(text, x, y, 1)
 
     def pixel(self, x, y, state,
               autoupdate=True, id=None):
