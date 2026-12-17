@@ -72,20 +72,28 @@ ssdp.circle(95, 32, 20)
 
 # API Reference
 
+### Parameter Guide
+
+Each function has required and optional parameters.
+
+- **Required:** Must be provided when calling the function.
+- **Optional:** Can be omitted. If omitted, the default value is used.
+- Parameters without a default value are required.
+
 ## 1. Initialization
 
 ### `init(scl=None, sda=None, id=0x3C, width=128, height=64, freq=400000)`
 
 Initializes the OLED display and graphics engine.
 
-| Parameter | Description        |
-| --------- | ------------------ |
-| `scl`     | I2C SCL pin        |
-| `sda`     | I2C SDA pin        |
-| `id`      | I2C device address |
-| `width`   | Display width      |
-| `height`  | Display height     |
-| `freq`    | I2C frequency      |
+| Parameter | Requirement | Default | Description |
+| --------- | ----------- | ------- | ----------- |
+| `scl` | Optional | GP17 | I2C SCL pin |
+| `sda` | Optional | GP16 | I2C SDA pin |
+| `id` | Optional | `0x3C` | I2C device address |
+| `width` | Optional | `128` | Display width |
+| `height` | Optional | `64` | Display height |
+| `freq` | Optional | `400000` | I2C frequency |
 
 Example:
 
@@ -100,6 +108,8 @@ ssdp.init(
 )
 ```
 
+All initialization parameters are optional.
+
 Returns the initialized SSDP instance.
 
 ## 2. Text
@@ -108,13 +118,13 @@ Returns the initialized SSDP instance.
 
 Displays text at the specified coordinates.
 
-| Parameter    | Description                      |
-| ------------ | -------------------------------- |
-| `text`       | Text to display                  |
-| `x`          | Horizontal position              |
-| `y`          | Vertical position                |
-| `autoupdate` | Automatically update the display |
-| `id`         | Optional object identifier       |
+| Parameter | Requirement | Default | Description |
+| ---------- | ----------- | ------- | ----------- |
+| `text` | Required | — | Text to display |
+| `x` | Required | — | Horizontal position |
+| `y` | Required | — | Vertical position |
+| `autoupdate` | Optional | `True` | Automatically update the display |
+| `id` | Optional | `None` | Object identifier |
 
 Example:
 
@@ -131,6 +141,14 @@ ssdp.write("SSD+", 20, 25, id="logo")
 
 Draws or clears an individual pixel.
 
+| Parameter | Requirement | Default | Description |
+| ---------- | ----------- | ------- | ----------- |
+| `x` | Required | — | Horizontal position |
+| `y` | Required | — | Vertical position |
+| `state` | Required | — | Pixel state (`1` or `0`) |
+| `autoupdate` | Optional | `True` | Automatically update the display |
+| `id` | Optional | `None` | Object identifier |
+
 - `state=1`: Pixel ON
 - `state=0`: Pixel OFF
 
@@ -144,6 +162,11 @@ ssdp.pixel(21, 30, 0)
 ### `get_pixel(x, y)`
 
 Returns the state of a pixel.
+
+| Parameter | Requirement | Description |
+| ---------- | ----------- | ----------- |
+| `x` | Required | Horizontal position |
+| `y` | Required | Vertical position |
 
 Example:
 
@@ -160,13 +183,15 @@ Returns `True` if the pixel is ON, otherwise `False`.
 
 Draws a line between two points.
 
-| Parameter    | Description              |
-| ------------ | ------------------------ |
-| `x1`, `y1`   | Starting point           |
-| `x2`, `y2`   | Ending point             |
-| `thickness`  | Line thickness           |
-| `autoupdate` | Automatic display update |
-| `id`         | Optional object ID       |
+| Parameter | Requirement | Default | Description |
+| ---------- | ----------- | ------- | ----------- |
+| `x1` | Required | — | Starting X coordinate |
+| `y1` | Required | — | Starting Y coordinate |
+| `x2` | Required | — | Ending X coordinate |
+| `y2` | Required | — | Ending Y coordinate |
+| `thickness` | Optional | `"1px"` | Line thickness |
+| `autoupdate` | Optional | `True` | Automatic display update |
+| `id` | Optional | `None` | Object identifier |
 
 Example:
 
@@ -180,6 +205,16 @@ ssdp.line(10, 20, 100, 20, "3px")
 ### `rect(x1, y1, x2, y2, solid=False, autoupdate=True, id=None)`
 
 Draws a rectangle.
+
+| Parameter | Requirement | Default | Description |
+| ---------- | ----------- | ------- | ----------- |
+| `x1` | Required | — | First corner X |
+| `y1` | Required | — | First corner Y |
+| `x2` | Required | — | Opposite corner X |
+| `y2` | Required | — | Opposite corner Y |
+| `solid` | Optional | `False` | Filled or outlined rectangle |
+| `autoupdate` | Optional | `True` | Automatic display update |
+| `id` | Optional | `None` | Object identifier |
 
 - `solid=False`: Outline rectangle.
 - `solid=True`: Filled rectangle.
@@ -197,13 +232,14 @@ ssdp.rect(70, 10, 120, 50, solid=True)
 
 Draws a circle using its center and radius.
 
-| Parameter    | Description               |
-| ------------ | ------------------------- |
-| `x`, `y`     | Circle center             |
-| `radius`     | Circle radius             |
-| `solid`      | Filled or outlined circle |
-| `autoupdate` | Automatic display update  |
-| `id`         | Optional object ID        |
+| Parameter | Requirement | Default | Description |
+| ---------- | ----------- | ------- | ----------- |
+| `x` | Required | — | Center X coordinate |
+| `y` | Required | — | Center Y coordinate |
+| `radius` | Required | — | Circle radius |
+| `solid` | Optional | `False` | Filled or outlined circle |
+| `autoupdate` | Optional | `True` | Automatic display update |
+| `id` | Optional | `None` | Object identifier |
 
 Example:
 
@@ -218,6 +254,18 @@ ssdp.circle(64, 32, 10, solid=True)
 
 Draws a triangle using three vertices.
 
+| Parameter | Requirement | Default | Description |
+| ---------- | ----------- | ------- | ----------- |
+| `x1` | Required | — | First vertex X |
+| `y1` | Required | — | First vertex Y |
+| `x2` | Required | — | Second vertex X |
+| `y2` | Required | — | Second vertex Y |
+| `x3` | Required | — | Third vertex X |
+| `y3` | Required | — | Third vertex Y |
+| `solid` | Optional | `False` | Filled or outlined triangle |
+| `autoupdate` | Optional | `True` | Automatic display update |
+| `id` | Optional | `None` | Object identifier |
+
 Example:
 
 ```python
@@ -231,14 +279,15 @@ ssdp.trg(10, 55, 64, 5, 118, 55, solid=True)
 
 Creates a regular polygon.
 
-| Parameter    | Description                      |
-| ------------ | -------------------------------- |
-| `points`     | Number of vertices               |
-| `X`, `Y`     | Center coordinates               |
-| `Radius`     | Distance from center to a vertex |
-| `solid`      | Filled or outlined polygon       |
-| `autoupdate` | Automatic display update         |
-| `id`         | Optional object ID               |
+| Parameter | Requirement | Default | Description |
+| ---------- | ----------- | ------- | ----------- |
+| `points` | Required | — | Number of vertices |
+| `X` | Required | — | Center X coordinate |
+| `Y` | Required | — | Center Y coordinate |
+| `Radius` | Required | — | Distance from center to a vertex |
+| `solid` | Optional | `False` | Filled or outlined polygon |
+| `autoupdate` | Optional | `True` | Automatic display update |
+| `id` | Optional | `None` | Object identifier |
 
 At least 3 vertices are required.
 
@@ -272,8 +321,14 @@ ssdp.circle(80, 30, 15, id="ball")
 
 Deletes objects associated with the specified ID.
 
+| Parameter | Requirement | Default | Description |
+| ---------- | ----------- | ------- | ----------- |
+| `object_id` | Required | — | ID of the object to delete |
+| `autoupdate` | Optional | `True` | Whether to refresh the display |
+
 ```python
 ssdp.delete("box")
+ssdp.delete("ball", autoupdate=False)
 ```
 
 If multiple objects share the same ID, all of them are deleted.
@@ -281,6 +336,8 @@ If multiple objects share the same ID, all of them are deleted.
 ### `clear()`
 
 Removes all registered and pending objects and clears the display.
+
+This function has no parameters.
 
 ```python
 ssdp.clear()
@@ -311,6 +368,8 @@ ssdp.circle(80, 30, 15, autoupdate=False)
 
 Commits pending drawing operations and updates the display.
 
+This function has no parameters.
+
 ```python
 ssdp.update()
 ```
@@ -323,11 +382,11 @@ This is useful when you want to draw multiple objects and display them together.
 
 Rotates a supported graphical object around its center.
 
-| Parameter          | Description                    |
-| ------------------ | ------------------------------ |
-| `object_id`        | ID of the object               |
-| `amountofrotation` | Rotation angle in degrees      |
-| `autoupdate`       | Whether to refresh the display |
+| Parameter | Requirement | Default | Description |
+| ---------- | ----------- | ------- | ----------- |
+| `object_id` | Required | — | ID of the object |
+| `amountofrotation` | Required | — | Rotation angle in degrees |
+| `autoupdate` | Optional | `True` | Whether to refresh the display |
 
 Example:
 
@@ -347,6 +406,8 @@ Rotation is cumulative. Calling `rotate()` repeatedly adds the specified angle t
 
 Turns off the OLED panel.
 
+This function has no parameters.
+
 ```python
 ssdp.off()
 ```
@@ -354,6 +415,8 @@ ssdp.off()
 ### `on()`
 
 Turns the OLED panel back on and updates the display.
+
+This function has no parameters.
 
 ```python
 ssdp.on()
@@ -421,3 +484,11 @@ ssdp.update()
 - Drawing operations with `autoupdate=False` are not displayed until `update()` is called.
 - Rotating an object changes its stored geometry.
 - Rotation is currently supported for rectangles, lines, triangles, and polygons.
+
+# License
+
+Add your chosen open-source license here.
+
+---
+
+**SSD+ — Simple graphics. Creative possibilities.**
