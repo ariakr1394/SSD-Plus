@@ -1,7 +1,6 @@
-
+# SSD+ Driver and Graphics Engine
 import machine
 import framebuf
-
 
 class SSDP:
     def __init__(self):
