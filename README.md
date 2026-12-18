@@ -2,44 +2,61 @@
 
 ### SSD+ Driver and Graphics Engine
 
-A lightweight graphics engine for SSD1306 OLED displays, designed for Raspberry Pi Pico and MicroPython.
+**A Lightweight Graphics Engine for SSD1306 OLED Displays**
 
-SSD+ makes it easy to draw shapes, display text, manage graphical objects, and create animations on a monochrome OLED display.
+SSD+ is a graphics library for MicroPython, designed primarily for Raspberry Pi Pico and SSD1306 OLED displays.
+
+It provides a simple API for drawing shapes, displaying text, managing graphical objects, creating animations, and controlling display updates.
 
 ---
 
 ## Features
 
-- Draw pixels and read their states.
-- Draw lines with adjustable thickness.
-- Draw rectangles, circles, and triangles.
-- Create regular polygons with a customizable number of vertices.
-- Draw filled and outlined shapes.
-- Display horizontal and vertical text.
-- Manage graphical objects using IDs.
-- Delete individual objects.
-- Update the display manually.
-- Rotate supported graphical objects.
-- Create timed rotation animations.
-- Create animations using simple Python loops.
-- Control the OLED display (ON/OFF).
-- Move graphical objects in a specified direction and distance, with optional timed animation.
+- Pixel drawing and pixel-state reading.
+- Line drawing with adjustable thickness.
+- Rectangle, circle, and triangle drawing.
+- Regular polygon generation.
+- Filled and outlined shapes.
+- Horizontal and vertical text rendering.
+- Object identification and management using IDs.
+- Individual object deletion.
+- Automatic and manual display updates.
+- Object movement using distance and direction.
+- Timed movement animations.
+- Object rotation with cumulative angles.
+- Step-by-step timed rotation animations.
+- OLED display power control.
+- FrameBuffer-based graphics rendering.
+
+---
 
 ## Requirements
 
 - Raspberry Pi Pico or another MicroPython-compatible board.
-- SSD1306 OLED display (128×64 recommended).
+- SSD1306 I2C OLED display.
 - MicroPython firmware.
-- SSD+ library file (`ssdp.py`).
+- `ssdp.py` library file.
+
+Recommended display resolution: **128 × 64 pixels**.
+
+---
 
 ## Installation
 
-1. Download `ssdp.py`.
-2. Connect your SSD1306 display to your Raspberry Pi Pico.
-3. Copy `ssdp.py` to the Pico using Thonny or another MicroPython editor.
-4. Import the library in your program.
+1. Download `ssdp.py` from this repository.
+2. Connect your SSD1306 display to your microcontroller.
+3. Copy `ssdp.py` to your device using Thonny or another MicroPython editor.
+4. Import SSD+ into your program.
+
+```python
+import ssdp
+```
+
+---
 
 ## Hardware Connection
+
+Default Raspberry Pi Pico I2C configuration:
 
 | SSD1306 | Raspberry Pi Pico |
 | ------- | ----------------- |
@@ -48,56 +65,70 @@ SSD+ makes it easy to draw shapes, display text, manage graphical objects, and c
 | SCL     | GP17              |
 | SDA     | GP16              |
 
-Default I2C address: `0x3C`
+\<text>Default I2C address: `0x3C`\</text>
 
 ---
 
-## Getting Started
+# Getting Started
 
-Import SSD+ and initialize the display:
+Initialize the display:
 
 ```python
 import ssdp
 
-ssdp.init(scl=17, sda=16)
+ssdp.init()
 ```
 
-You can now start drawing!
+Draw some objects:
 
 ```python
 ssdp.write("Hello SSD+!", 0, 0)
 ssdp.rect(10, 15, 60, 50)
 ssdp.circle(95, 32, 20)
+ssdp.line(0, 63, 127, 0)
 ```
+
+You can now use the SSD+ graphics engine.
 
 ---
 
 # API Reference
 
-### Parameter Guide
+## Parameter Conventions
 
-Each function has required and optional parameters.
+Each function documents its parameters using the following conventions:
 
-- **Required:** Must be provided when calling the function.
-- **Optional:** Can be omitted. If omitted, the default value is used.
-- Parameters without a default value are required.
+- **Required:** Must be provided.
+- **Optional:** Can be omitted.
+- **Default:** The value used when an optional parameter is omitted.
+- `None`: No value is assigned by default.
 
-## 1. Initialization
+Unless otherwise specified, drawing functions use `autoupdate=True`.
+
+---
+
+## 1. Display Initialization
 
 ### `init(scl=None, sda=None, address=0x3C, width=128, height=64, freq=400000)`
 
-Initializes the OLED display and graphics engine.
+Initializes the OLED display, I2C connection, and graphics engine.
 
-| Parameter | Requirement | Default | Description |
-| --------- | ----------- | ------- | ----------- |
-| `scl` | Optional | GP17 | I2C SCL pin |
-| `sda` | Optional | GP16 | I2C SDA pin |
-| `address` | Optional | `0x3C` | I2C device address |
-| `width` | Optional | `128` | Display width |
-| `height` | Optional | `64` | Display height |
-| `freq` | Optional | `400000` | I2C frequency |
+| Parameter | Type      | Requirement | Default  | Description      |
+| --------- | --------- | ----------- | -------- | ---------------- |
+| `scl`     | Pin / int | Optional    | GP17     | I2C clock pin    |
+| `sda`     | Pin / int | Optional    | GP16     | I2C data pin     |
+| `address` | int       | Optional    | `0x3C`   | OLED I2C address |
+| `width`   | int       | Optional    | `128`    | Display width    |
+| `height`  | int       | Optional    | `64`     | Display height   |
+| `freq`    | int       | Optional    | `400000` | I2C frequency    |
 
-Example:
+**Example:**
+
+```python
+ssdp.init()
+```
+
+Custom configuration:
 
 ```python
 ssdp.init(
@@ -110,52 +141,72 @@ ssdp.init(
 )
 ```
 
-All initialization parameters are optional.
+All parameters are optional.
 
 Returns the initialized SSDP instance.
 
-## 2. Text
+---
+
+## 2. Text Rendering
 
 ### `write(text, x, y, autoupdate=True, id=None, vertical=False)`
 
-Displays text at the specified coordinates.
+Displays text at the specified screen coordinates.
 
-| Parameter | Requirement | Default | Description |
-| ---------- | ----------- | ------- | ----------- |
-| `text` | Required | — | Text to display |
-| `x` | Required | — | Horizontal position |
-| `y` | Required | — | Vertical position |
-| `autoupdate` | Optional | `True` | Automatically update the display |
-| `id` | Optional | `None` | Object identifier |
-| `vertical` | Optional | `False` | Display text vertically |
+| Parameter    | Type      | Requirement | Default | Description                       |
+| ------------ | --------- | ----------- | ------- | --------------------------------- |
+| `text`       | str       | Required    | —       | Text to display                   |
+| `x`          | int       | Required    | —       | Horizontal position               |
+| `y`          | int       | Required    | —       | Vertical position                 |
+| `autoupdate` | bool      | Optional    | `True`  | Automatically refresh the display |
+| `id`         | str / any | Optional    | `None`  | Object identifier                 |
+| `vertical`   | bool      | Optional    | `False` | Display text vertically           |
 
-Example:
+**Example:**
 
 ```python
 ssdp.write("Hello World", 0, 0)
-ssdp.write("SSD+", 20, 25, id="logo", vertical=True)
 ```
 
-**Note:** Text uses the built-in MicroPython FrameBuffer font. Custom fonts and font-size selection are not supported.
+Vertical text:
 
-## 3. Pixels
+```python
+ssdp.write("SSD+", 20, 10, vertical=True)
+```
+
+Object identification:
+
+```python
+ssdp.write("STATUS: OK", 0, 50, id="status")
+```
+
+**Notes:**
+
+- Uses the built-in MicroPython FrameBuffer font.
+- Custom fonts and font-size selection are not supported.
+
+---
+
+## 3. Pixel Operations
 
 ### `pixel(x, y, state, autoupdate=True, id=None)`
 
 Draws or clears an individual pixel.
 
-| Parameter | Requirement | Default | Description |
-| ---------- | ----------- | ------- | ----------- |
-| `x` | Required | — | Horizontal position |
-| `y` | Required | — | Vertical position |
-| `state` | Required | — | Pixel state (`1` or `0`) |
-| `autoupdate` | Optional | `True` | Automatically update the display |
-| `id` | Optional | `None` | Object identifier |
+| Parameter    | Type       | Requirement | Default | Description                       |
+| ------------ | ---------- | ----------- | ------- | --------------------------------- |
+| `x`          | int        | Required    | —       | Horizontal coordinate             |
+| `y`          | int        | Required    | —       | Vertical coordinate               |
+| `state`      | int / bool | Required    | —       | Pixel state                       |
+| `autoupdate` | bool       | Optional    | `True`  | Automatically refresh the display |
+| `id`         | str / any  | Optional    | `None`  | Object identifier                 |
 
-- `state=1`: Pixel ON
-- `state=0`: Pixel OFF
+Pixel states:
 
-Example:
+- `1`: ON
+- `0`: OFF
+
+**Example:**
 
 ```python
 ssdp.pixel(20, 30, 1)
@@ -164,156 +215,206 @@ ssdp.pixel(21, 30, 0)
 
 ### `get_pixel(x, y)`
 
-Returns the state of a pixel.
+Returns the current state of a pixel.
 
-| Parameter | Requirement | Description |
-| ---------- | ----------- | ----------- |
-| `x` | Required | Horizontal position |
-| `y` | Required | Vertical position |
+| Parameter | Type | Requirement | Description           |
+| --------- | ---- | ----------- | --------------------- |
+| `x`       | int  | Required    | Horizontal coordinate |
+| `y`       | int  | Required    | Vertical coordinate   |
 
-Example:
+**Example:**
 
 ```python
 value = ssdp.get_pixel(20, 30)
+
 print(value)
 ```
 
-Returns `True` if the pixel is ON, otherwise `False`.
+**Return value:**
 
-## 4. Lines
+- `True`: Pixel is ON.
+- `False`: Pixel is OFF.
+
+---
+
+## 4. Line Drawing
 
 ### `line(x1, y1, x2, y2, thickness="1px", autoupdate=True, id=None)`
 
-Draws a line between two points.
+Draws a line between two coordinates.
 
-| Parameter | Requirement | Default | Description |
-| ---------- | ----------- | ------- | ----------- |
-| `x1` | Required | — | Starting X coordinate |
-| `y1` | Required | — | Starting Y coordinate |
-| `x2` | Required | — | Ending X coordinate |
-| `y2` | Required | — | Ending Y coordinate |
-| `thickness` | Optional | `"1px"` | Line thickness |
-| `autoupdate` | Optional | `True` | Automatic display update |
-| `id` | Optional | `None` | Object identifier |
+| Parameter    | Type      | Requirement | Default | Description              |
+| ------------ | --------- | ----------- | ------- | ------------------------ |
+| `x1`         | int       | Required    | —       | Starting X coordinate    |
+| `y1`         | int       | Required    | —       | Starting Y coordinate    |
+| `x2`         | int       | Required    | —       | Ending X coordinate      |
+| `y2`         | int       | Required    | —       | Ending Y coordinate      |
+| `thickness`  | str       | Optional    | `"1px"` | Line thickness           |
+| `autoupdate` | bool      | Optional    | `True`  | Automatic display update |
+| `id`         | str / any | Optional    | `None`  | Object identifier        |
 
-Example:
+**Examples:**
 
 ```python
 ssdp.line(0, 0, 127, 63)
-ssdp.line(10, 20, 100, 20, "3px")
 ```
 
-## 5. Rectangles
+Thicker line:
+
+```python
+ssdp.line(10, 20, 100, 20, thickness="3px")
+```
+
+With an ID:
+
+```python
+ssdp.line(0, 32, 127, 32, id="center_line")
+```
+
+---
+
+## 5. Rectangle Drawing
 
 ### `rect(x1, y1, x2, y2, solid=False, autoupdate=True, id=None)`
 
-Draws a rectangle.
+Draws a rectangle using two opposite corners.
 
-| Parameter | Requirement | Default | Description |
-| ---------- | ----------- | ------- | ----------- |
-| `x1` | Required | — | First corner X |
-| `y1` | Required | — | First corner Y |
-| `x2` | Required | — | Opposite corner X |
-| `y2` | Required | — | Opposite corner Y |
-| `solid` | Optional | `False` | Filled or outlined rectangle |
-| `autoupdate` | Optional | `True` | Automatic display update |
-| `id` | Optional | `None` | Object identifier |
+| Parameter    | Type      | Requirement | Default | Description              |
+| ------------ | --------- | ----------- | ------- | ------------------------ |
+| `x1`         | int       | Required    | —       | First corner X           |
+| `y1`         | int       | Required    | —       | First corner Y           |
+| `x2`         | int       | Required    | —       | Opposite corner X        |
+| `y2`         | int       | Required    | —       | Opposite corner Y        |
+| `solid`      | bool      | Optional    | `False` | Fill the rectangle       |
+| `autoupdate` | bool      | Optional    | `True`  | Automatic display update |
+| `id`         | str / any | Optional    | `None`  | Object identifier        |
 
-- `solid=False`: Outline rectangle.
-- `solid=True`: Filled rectangle.
-
-Example:
+**Outlined rectangle:**
 
 ```python
 ssdp.rect(10, 10, 60, 50)
+```
+
+**Filled rectangle:**
+
+```python
 ssdp.rect(70, 10, 120, 50, solid=True)
 ```
 
-## 6. Circles
+**With an ID:**
+
+```python
+ssdp.rect(20, 20, 60, 40, id="box")
+```
+
+---
+
+## 6. Circle Drawing
 
 ### `circle(x, y, radius, solid=False, autoupdate=True, id=None)`
 
 Draws a circle using its center and radius.
 
-| Parameter | Requirement | Default | Description |
-| ---------- | ----------- | ------- | ----------- |
-| `x` | Required | — | Center X coordinate |
-| `y` | Required | — | Center Y coordinate |
-| `radius` | Required | — | Circle radius |
-| `solid` | Optional | `False` | Filled or outlined circle |
-| `autoupdate` | Optional | `True` | Automatic display update |
-| `id` | Optional | `None` | Object identifier |
+| Parameter    | Type      | Requirement | Default | Description              |
+| ------------ | --------- | ----------- | ------- | ------------------------ |
+| `x`          | int       | Required    | —       | Center X coordinate      |
+| `y`          | int       | Required    | —       | Center Y coordinate      |
+| `radius`     | int       | Required    | —       | Circle radius            |
+| `solid`      | bool      | Optional    | `False` | Fill the circle          |
+| `autoupdate` | bool      | Optional    | `True`  | Automatic display update |
+| `id`         | str / any | Optional    | `None`  | Object identifier        |
 
-Example:
+**Outlined circle:**
 
 ```python
 ssdp.circle(64, 32, 20)
+```
+
+**Filled circle:**
+
+```python
 ssdp.circle(64, 32, 10, solid=True)
 ```
 
-## 7. Triangles
+---
+
+## 7. Triangle Drawing
 
 ### `trg(x1, y1, x2, y2, x3, y3, solid=False, autoupdate=True, id=None)`
 
 Draws a triangle using three vertices.
 
-| Parameter | Requirement | Default | Description |
-| ---------- | ----------- | ------- | ----------- |
-| `x1` | Required | — | First vertex X |
-| `y1` | Required | — | First vertex Y |
-| `x2` | Required | — | Second vertex X |
-| `y2` | Required | — | Second vertex Y |
-| `x3` | Required | — | Third vertex X |
-| `y3` | Required | — | Third vertex Y |
-| `solid` | Optional | `False` | Filled or outlined triangle |
-| `autoupdate` | Optional | `True` | Automatic display update |
-| `id` | Optional | `None` | Object identifier |
+| Parameter    | Type      | Requirement | Default | Description              |
+| ------------ | --------- | ----------- | ------- | ------------------------ |
+| `x1`         | int       | Required    | —       | First vertex X           |
+| `y1`         | int       | Required    | —       | First vertex Y           |
+| `x2`         | int       | Required    | —       | Second vertex X          |
+| `y2`         | int       | Required    | —       | Second vertex Y          |
+| `x3`         | int       | Required    | —       | Third vertex X           |
+| `y3`         | int       | Required    | —       | Third vertex Y           |
+| `solid`      | bool      | Optional    | `False` | Fill the triangle        |
+| `autoupdate` | bool      | Optional    | `True`  | Automatic display update |
+| `id`         | str / any | Optional    | `None`  | Object identifier        |
 
-Example:
+**Outlined triangle:**
 
 ```python
 ssdp.trg(10, 55, 64, 5, 118, 55)
+```
+
+**Filled triangle:**
+
+```python
 ssdp.trg(10, 55, 64, 5, 118, 55, solid=True)
 ```
 
-## 8. Regular Polygons
+---
+
+## 8. Regular Polygon Drawing
 
 ### `polygon(points, X, Y, Radius, solid=False, autoupdate=True, id=None)`
 
-Creates a regular polygon.
+Creates a regular polygon around a specified center.
 
-| Parameter | Requirement | Default | Description |
-| ---------- | ----------- | ------- | ----------- |
-| `points` | Required | — | Number of vertices |
-| `X` | Required | — | Center X coordinate |
-| `Y` | Required | — | Center Y coordinate |
-| `Radius` | Required | — | Distance from center to a vertex |
-| `solid` | Optional | `False` | Filled or outlined polygon |
-| `autoupdate` | Optional | `True` | Automatic display update |
-| `id` | Optional | `None` | Object identifier |
+| Parameter    | Type      | Requirement | Default | Description                      |
+| ------------ | --------- | ----------- | ------- | -------------------------------- |
+| `points`     | int       | Required    | —       | Number of vertices               |
+| `X`          | int       | Required    | —       | Center X coordinate              |
+| `Y`          | int       | Required    | —       | Center Y coordinate              |
+| `Radius`     | int       | Required    | —       | Distance from center to a vertex |
+| `solid`      | bool      | Optional    | `False` | Fill the polygon                 |
+| `autoupdate` | bool      | Optional    | `True`  | Automatic display update         |
+| `id`         | str / any | Optional    | `None`  | Object identifier                |
 
-At least 3 vertices are required.
+At least three vertices are required.
 
-Examples:
+**Pentagon:**
 
 ```python
-# Pentagon
 ssdp.polygon(5, 64, 32, 25)
+```
 
-# Filled hexagon
+**Filled hexagon:**
+
+```python
 ssdp.polygon(6, 64, 32, 25, solid=True)
+```
 
-# Octagon
+**Octagon:**
+
+```python
 ssdp.polygon(8, 64, 32, 20)
 ```
 
+---
+
 ## 9. Object Management
 
-SSD+ supports graphical objects with identifiers.
+SSD+ allows graphical objects to be identified using IDs.
 
-An ID allows you to manage a drawn object after creating it.
+IDs make it possible to move, rotate, or delete objects after drawing them.
 
-Example:
+**Example:**
 
 ```python
 ssdp.rect(10, 10, 50, 50, id="box")
@@ -322,45 +423,55 @@ ssdp.circle(80, 30, 15, id="ball")
 
 ### `delete(object_id, autoupdate=True)`
 
-Deletes objects associated with the specified ID.
+Deletes objects associated with a specified ID.
 
-| Parameter | Requirement | Default | Description |
-| ---------- | ----------- | ------- | ----------- |
-| `object_id` | Required | — | ID of the object to delete |
-| `autoupdate` | Optional | `True` | Whether to refresh the display |
+| Parameter    | Type      | Requirement | Default | Description         |
+| ------------ | --------- | ----------- | ------- | ------------------- |
+| `object_id`  | str / any | Required    | —       | ID of the object    |
+| `autoupdate` | bool      | Optional    | `True`  | Refresh the display |
+
+**Example:**
 
 ```python
 ssdp.delete("box")
+```
+
+Delete without immediately refreshing:
+
+```python
 ssdp.delete("ball", autoupdate=False)
 ```
 
-If multiple objects share the same ID, all of them are deleted.
+If multiple objects share the same ID, all matching objects are deleted.
 
 ### `clear()`
 
 Removes all registered and pending objects and clears the display.
 
-This function has no parameters.
+No parameters.
+
+**Example:**
 
 ```python
 ssdp.clear()
 ```
 
+---
+
 ## 10. Display Updates
 
-SSD+ supports automatic and manual updates.
+SSD+ supports automatic and manual display updates.
 
-### `autoupdate=True`
+### `autoupdate`
 
-The default behavior. The display is updated immediately after drawing.
+Drawing functions use this optional parameter.
 
-```python
-ssdp.rect(10, 10, 50, 50)
-```
+| Value   | Behavior                                |
+| ------- | --------------------------------------- |
+| `True`  | Immediately refreshes the display       |
+| `False` | Adds the operation to the pending queue |
 
-### `autoupdate=False`
-
-Stores the drawing operation in the pending queue without immediately displaying it.
+**Example:**
 
 ```python
 ssdp.rect(10, 10, 50, 50, autoupdate=False)
@@ -369,15 +480,19 @@ ssdp.circle(80, 30, 15, autoupdate=False)
 
 ### `update()`
 
-Commits pending drawing operations and updates the display.
+Commits pending drawing operations and refreshes the OLED display.
 
-This function has no parameters.
+No parameters.
+
+**Example:**
 
 ```python
 ssdp.update()
 ```
 
-This is useful when you want to draw multiple objects and display them together.
+This is useful for drawing multiple objects before refreshing the display.
+
+---
 
 ## 11. Object Rotation
 
@@ -385,15 +500,15 @@ This is useful when you want to draw multiple objects and display them together.
 
 Rotates a supported graphical object around its center.
 
-| Parameter | Requirement | Default | Description |
-| ---------- | ----------- | ------- | ----------- |
-| `object_id` | Required | — | ID of the object |
-| `amountofrotation` | Required | — | Rotation angle in degrees |
-| `autoupdate` | Optional | `True` | Whether to refresh the display |
-| `istime` | Optional | `False` | Enables step-by-step animated rotation |
-| `time` | Optional | `0.01` | Delay between rotation steps in seconds |
+| Parameter          | Type        | Requirement | Default | Description                             |
+| ------------------ | ----------- | ----------- | ------- | --------------------------------------- |
+| `object_id`        | str / any   | Required    | —       | ID of the object                        |
+| `amountofrotation` | int / float | Required    | —       | Rotation angle in degrees               |
+| `autoupdate`       | bool        | Optional    | `True`  | Automatically refresh the display       |
+| `istime`           | bool        | Optional    | `False` | Enable timed rotation                   |
+| `time`             | float       | Optional    | `0.01`  | Delay between rotation steps in seconds |
 
-Example:
+**Immediate rotation:**
 
 ```python
 ssdp.rect(40, 20, 80, 40, id="box")
@@ -401,11 +516,7 @@ ssdp.rect(40, 20, 80, 40, id="box")
 ssdp.rotate("box", 45)
 ```
 
-Rotation is cumulative. Calling `rotate()` repeatedly adds the specified angle to the object's current orientation.
-
-### Timed Rotation
-
-Set `istime=True` to rotate the object one degree at a time.
+**Timed rotation:**
 
 ```python
 ssdp.rotate(
@@ -416,35 +527,46 @@ ssdp.rotate(
 )
 ```
 
-This performs 45 one-degree rotation steps, with a delay between steps.
+With `istime=True`, the object rotates one degree at a time, with a delay between steps.
 
 Negative angles rotate in the opposite direction.
 
-**Supported object types:** Rectangles, triangles, regular polygons, and custom polygons.
+Rotation is cumulative: each call adds its angle to the object's current rotation.
+
+**Supported object types:**
+
+- Rectangles
+- Triangles
+- Regular polygons
+- Custom polygons
+
+---
 
 ## 12. Object Movement
 
 ### `move(object_id, distance, angle, autoupdate=True, istime=False, time=0.01)`
 
-Moves a graphical object in a specified direction and distance.
+Moves an object by a specified distance and direction.
 
-| Parameter | Requirement | Default | Description |
-| ---------- | ----------- | ------- | ----------- |
-| `object_id` | Required | — | ID of the object to move |
-| `distance` | Required | — | Movement distance in pixels |
-| `angle` | Required | — | Movement direction in degrees |
-| `autoupdate` | Optional | `True` | Whether to refresh the display |
-| `istime` | Optional | `False` | Enables step-by-step animated movement |
-| `time` | Optional | `0.01` | Delay between movement steps in seconds |
+| Parameter    | Type        | Requirement | Default | Description                             |
+| ------------ | ----------- | ----------- | ------- | --------------------------------------- |
+| `object_id`  | str / any   | Required    | —       | ID of the object                        |
+| `distance`   | int / float | Required    | —       | Movement distance in pixels             |
+| `angle`      | int / float | Required    | —       | Movement direction in degrees           |
+| `autoupdate` | bool        | Optional    | `True`  | Automatically refresh the display       |
+| `istime`     | bool        | Optional    | `False` | Enable timed movement                   |
+| `time`       | float       | Optional    | `0.01`  | Delay between movement steps in seconds |
 
-**Direction angles:**
+### Direction Angles
 
-- `0°`: Up
-- `90°`: Right
-- `180°`: Down
-- `270°`: Left
+| Angle  | Direction |
+| ------ | --------- |
+| `0°`   | Up        |
+| `90°`  | Right     |
+| `180°` | Down      |
+| `270°` | Left      |
 
-Example:
+**Example:**
 
 ```python
 ssdp.rect(40, 20, 60, 40, id="box")
@@ -452,9 +574,11 @@ ssdp.rect(40, 20, 60, 40, id="box")
 ssdp.move("box", 10, 90)
 ```
 
+Moves the rectangle 10 pixels to the right.
+
 ### Timed Movement
 
-Set `istime=True` to move the object gradually instead of instantly.
+Set `istime=True` to move the object gradually.
 
 ```python
 ssdp.move(
@@ -468,15 +592,27 @@ ssdp.move(
 
 The `time` parameter controls the delay between movement steps.
 
-**Note:** Movement is supported for text, pixels, lines, rectangles, circles, triangles, and polygons.
+**Supported object types:**
 
-## 13. Display Power
+- Text
+- Pixels
+- Lines
+- Rectangles
+- Circles
+- Triangles
+- Polygons
+
+---
+
+## 13. Display Power Control
 
 ### `off()`
 
-Turns off the OLED panel.
+Turns off the OLED display.
 
-This function has no parameters.
+No parameters.
+
+**Example:**
 
 ```python
 ssdp.off()
@@ -484,9 +620,11 @@ ssdp.off()
 
 ### `on()`
 
-Turns the OLED panel back on and updates the display.
+Turns the OLED display back on and refreshes it.
 
-This function has no parameters.
+No parameters.
+
+**Example:**
 
 ```python
 ssdp.on()
@@ -494,11 +632,11 @@ ssdp.on()
 
 ---
 
-# Creating Animations
+# Animation Examples
 
-SSD+ can be used with regular Python loops to create animations.
+SSD+ can create animations using its movement and rotation functions or ordinary Python loops.
 
-## Example 1: Moving Circle
+## 1. Moving Circle
 
 ```python
 import time
@@ -513,9 +651,7 @@ while True:
     time.sleep(0.03)
 ```
 
-## Example 2: Smooth Object Movement
-
-You can use `istime=True` to animate an object's movement automatically.
+## 2. Timed Movement
 
 ```python
 import ssdp
@@ -533,23 +669,7 @@ ssdp.move(
 )
 ```
 
-## Example 3: Moving and Recreating Objects
-
-Use `delete()` to remove an object and create a new one during an animation.
-
-```python
-import time
-import ssdp
-
-ssdp.init()
-
-for x in range(10, 110, 10):
-    ssdp.rect(x, 20, x + 10, 40, solid=True, id="box")
-    time.sleep(0.1)
-    ssdp.delete("box")
-```
-
-## Example 4: Rotating Polygon
+## 3. Rotating Polygon
 
 ```python
 import time
@@ -564,7 +684,7 @@ while True:
     time.sleep(0.04)
 ```
 
-## Example 5: Timed Rotation
+## 4. Timed Rotation
 
 ```python
 import ssdp
@@ -581,7 +701,7 @@ ssdp.rotate(
 )
 ```
 
-## Example 6: Drawing Multiple Objects Together
+## 5. Multiple Objects in One Update
 
 ```python
 import ssdp
@@ -599,20 +719,15 @@ ssdp.update()
 
 # Important Notes
 
-- The display uses a monochrome framebuffer.
-- The default display configuration is 128×64 pixels.
-- Coordinates start at `(0, 0)` in the top-left corner.
-- The display uses the built-in FrameBuffer text rendering.
-- Object IDs should be unique when you want to manage objects independently.
-- `clear()` removes all objects, including pending operations.
-- Drawing operations with `autoupdate=False` are not displayed until `update()` is called.
+- SSD+ uses a monochrome FrameBuffer.
+- The default display resolution is 128×64 pixels.
+- The origin `(0, 0)` is located at the top-left corner.
+- Text rendering uses the built-in FrameBuffer font.
+- Custom fonts and font-size selection are not supported.
+- Object IDs should be unique when objects need independent management.
+- Multiple objects can share an ID and will be managed together.
+- `clear()` removes all registered and pending objects.
+- Operations with `autoupdate=False` remain pending until `update()` is called.
 - Rotation is supported for rectangles, triangles, regular polygons, and custom polygons.
 - Movement supports text, pixels, lines, rectangles, circles, triangles, and polygons.
-
-# License
-
-Add your chosen open-source license here.
-
----
-
-**SSD+ — Simple graphics. Creative possibilities.**
+- Timed animations use delays between individual movement or rotation steps.
