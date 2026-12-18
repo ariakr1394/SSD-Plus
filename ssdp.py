@@ -3,6 +3,7 @@
 import machine
 import framebuf
 import math
+import time as _time
 
 class SSDP:
 
@@ -132,7 +133,6 @@ class SSDP:
 
         object_id, method, args = obj
 
-        # Special handling for write
         if method == "write":
 
             text, x, y, vertical = args
@@ -704,6 +704,119 @@ class SSDP:
         if autoupdate:
             self._render_and_send()
 
+    def move(self, object_id, distance, angle,
+             autoupdate=True, istime=False, time=0.01):
+
+        if object_id is None:
+            return
+
+        angle_rad = math.radians(angle)
+
+        total_dx = int(round(distance * math.sin(angle_rad)))
+        total_dy = int(round(-distance * math.cos(angle_rad)))
+
+        def transform(obj, dx, dy):
+
+            oid, method, args = obj
+
+            if oid != object_id:
+                return obj
+
+            args = list(args)
+
+            if method == "write":
+
+                args[1] += dx
+                args[2] += dy
+
+            elif method == "pixel":
+
+                args[0] += dx
+                args[1] += dy
+
+            elif method == "line":
+
+                args[0] += dx
+                args[1] += dy
+                args[2] += dx
+                args[3] += dy
+
+            elif method == "rect":
+
+                args[0] += dx
+                args[1] += dy
+                args[2] += dx
+                args[3] += dy
+
+            elif method == "circle":
+
+                args[0] += dx
+                args[1] += dy
+
+            elif method == "trg":
+
+                for i in range(0, 6, 2):
+                    args[i] += dx
+                    args[i + 1] += dy
+
+            elif method == "polygon":
+
+                args[1] += dx
+                args[2] += dy
+
+            elif method == "_custom_polygon":
+
+                args[0] = [
+                    (x + dx, y + dy)
+                    for x, y in args[0]
+                ]
+
+            return (oid, method, tuple(args))
+
+        def apply_move(dx, dy):
+
+            self.objects = [
+                transform(obj, dx, dy)
+                for obj in self.objects
+            ]
+
+            self.pending = [
+                transform(obj, dx, dy)
+                for obj in self.pending
+            ]
+
+            if autoupdate:
+                self._render_and_send()
+
+        # Normal movement
+        if not istime:
+
+            apply_move(total_dx, total_dy)
+            return
+
+        # Animated movement
+        steps = max(1, int(round(abs(distance))))
+
+        previous_x = 0
+        previous_y = 0
+
+        for i in range(1, steps + 1):
+
+            current_x = int(round(total_dx * i / steps))
+            current_y = int(round(total_dy * i / steps))
+
+            dx = current_x - previous_x
+            dy = current_y - previous_y
+
+            apply_move(dx, dy)
+
+            previous_x = current_x
+            previous_y = current_y
+
+            _time.sleep(max(0, time))
+
+
+# Global instance
 
 _ssdp = SSDP()
 
@@ -712,18 +825,14 @@ write = _ssdp.write
 update = _ssdp.update
 clear = _ssdp.clear
 delete = _ssdp.delete
-
 on = _ssdp.on
 off = _ssdp.off
-
 pixel = _ssdp.pixel
 get_pixel = _ssdp.get_pixel
-
 line = _ssdp.line
 rect = _ssdp.rect
 circle = _ssdp.circle
 trg = _ssdp.trg
 polygon = _ssdp.polygon
-
 rotate = _ssdp.rotate
-
+move = _ssdp.move
