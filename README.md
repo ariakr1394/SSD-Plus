@@ -23,6 +23,7 @@ SSD+ makes it easy to draw shapes, display text, manage graphical objects, and c
 - Create animations using simple Python loops.
 - Control the OLED display (ON/OFF).
 - Making text vertical.
+- Move graphical objects in a specified direction and distance, with optional timed animation.
 
 ## Requirements
 
@@ -402,7 +403,56 @@ Rotation is cumulative. Calling `rotate()` repeatedly adds the specified angle t
 
 **Supported object types:** Rectangles, lines, triangles, and polygons.
 
-## 12. Display Power
+
+## 12. Object Movement
+
+### `move(object_id, distance, angle, autoupdate=True, istime=False, time=0.01)`
+
+Moves a graphical object in a specified direction and distance.
+
+| Parameter | Requirement | Default | Description |
+| ---------- | ----------- | ------- | ----------- |
+| `object_id` | Required | — | ID of the object to move |
+| `distance` | Required | — | Movement distance in pixels |
+| `angle` | Required | — | Movement direction in degrees |
+| `autoupdate` | Optional | `True` | Whether to refresh the display |
+| `istime` | Optional | `False` | Enables step-by-step animated movement |
+| `time` | Optional | `0.01` | Delay between movement steps in seconds |
+
+**Direction angles:**
+
+- `0°`: Up
+- `90°`: Right
+- `180°`: Down
+- `270°`: Left
+
+Example:
+
+```python
+ssdp.rect(40, 20, 60, 40, id="box")
+
+ssdp.move("box", 10, 90)
+```
+
+### Timed Movement
+
+Set `istime=True` to move the object gradually instead of instantly.
+
+```python
+ssdp.move(
+    "box",
+    20,
+    90,
+    istime=True,
+    time=0.01
+)
+```
+
+The `time` parameter controls the delay between movement steps.
+
+**Note:** Movement is supported for text, pixels, lines, rectangles, circles, triangles, and polygons.
+
+## 13. Display Power
 
 ### `off()`
 
@@ -438,13 +488,54 @@ import ssdp
 
 ssdp.init()
 
-for x in range(10, 119, 2):
-    ssdp.clear()
-    ssdp.circle(x, 32, 7, solid=True)
+ssdp.circle(10, 32, 7, solid=True, id="ball")
+
+while True:
+    ssdp.move("ball", 2, 90)
     time.sleep(0.03)
+
+    if ssdp.get_pixel(127, 32):
+        ssdp.delete("ball")
+        break
 ```
 
-## Example 2: Rotating Polygon
+## Example 2: Smooth Object Movement
+
+You can use `istime=True` to animate an object's movement automatically.
+
+```python
+import ssdp
+
+ssdp.init()
+
+ssdp.rect(10, 20, 30, 40, solid=True, id="box")
+
+ssdp.move(
+    "box",
+    40,
+    90,
+    istime=True,
+    time=0.02
+)
+```
+
+## Example 3: Moving and Recreating Objects
+
+Use `delete()` to remove an object and create a new one during an animation.
+
+```python
+import time
+import ssdp
+
+ssdp.init()
+
+for x in range(10, 110, 10):
+    ssdp.rect(x, 20, x + 10, 40, solid=True, id="box")
+    time.sleep(0.1)
+    ssdp.delete("box")
+```
+
+## Example 4: Rotating Polygon
 
 ```python
 import time
@@ -459,7 +550,7 @@ while True:
     time.sleep(0.04)
 ```
 
-## Example 3: Drawing Multiple Objects Together
+## Example 5: Drawing Multiple Objects Together
 
 ```python
 import ssdp
