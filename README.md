@@ -15,14 +15,14 @@ SSD+ makes it easy to draw shapes, display text, manage graphical objects, and c
 - Draw rectangles, circles, and triangles.
 - Create regular polygons with a customizable number of vertices.
 - Draw filled and outlined shapes.
-- Display text.
+- Display horizontal and vertical text.
 - Manage graphical objects using IDs.
 - Delete individual objects.
 - Update the display manually.
-- Rotate graphical objects.
+- Rotate supported graphical objects.
+- Create timed rotation animations.
 - Create animations using simple Python loops.
 - Control the OLED display (ON/OFF).
-- Making text vertical.
 - Move graphical objects in a specified direction and distance, with optional timed animation.
 
 ## Requirements
@@ -84,7 +84,7 @@ Each function has required and optional parameters.
 
 ## 1. Initialization
 
-### `init(scl=None, sda=None, id=0x3C, width=128, height=64, freq=400000)`
+### `init(scl=None, sda=None, address=0x3C, width=128, height=64, freq=400000)`
 
 Initializes the OLED display and graphics engine.
 
@@ -116,7 +116,7 @@ Returns the initialized SSDP instance.
 
 ## 2. Text
 
-### `write(text, x, y, autoupdate=True,vertical=True ,id=None)`
+### `write(text, x, y, autoupdate=True, id=None, vertical=False)`
 
 Displays text at the specified coordinates.
 
@@ -127,7 +127,7 @@ Displays text at the specified coordinates.
 | `y` | Required | — | Vertical position |
 | `autoupdate` | Optional | `True` | Automatically update the display |
 | `id` | Optional | `None` | Object identifier |
-| `vartical` | Optional | `False` | Making text vertical |
+| `vertical` | Optional | `False` | Display text vertically |
 
 Example:
 
@@ -381,7 +381,7 @@ This is useful when you want to draw multiple objects and display them together.
 
 ## 11. Object Rotation
 
-### `rotate(object_id, amountofrotation, autoupdate=True)`
+### `rotate(object_id, amountofrotation, autoupdate=True, istime=False, time=0.01)`
 
 Rotates a supported graphical object around its center.
 
@@ -390,6 +390,8 @@ Rotates a supported graphical object around its center.
 | `object_id` | Required | — | ID of the object |
 | `amountofrotation` | Required | — | Rotation angle in degrees |
 | `autoupdate` | Optional | `True` | Whether to refresh the display |
+| `istime` | Optional | `False` | Enables step-by-step animated rotation |
+| `time` | Optional | `0.01` | Delay between rotation steps in seconds |
 
 Example:
 
@@ -401,8 +403,24 @@ ssdp.rotate("box", 45)
 
 Rotation is cumulative. Calling `rotate()` repeatedly adds the specified angle to the object's current orientation.
 
-**Supported object types:** Rectangles, lines, triangles, and polygons.
+### Timed Rotation
 
+Set `istime=True` to rotate the object one degree at a time.
+
+```python
+ssdp.rotate(
+    "box",
+    45,
+    istime=True,
+    time=0.01
+)
+```
+
+This performs 45 one-degree rotation steps, with a delay between steps.
+
+Negative angles rotate in the opposite direction.
+
+**Supported object types:** Rectangles, triangles, regular polygons, and custom polygons.
 
 ## 12. Object Movement
 
@@ -493,10 +511,6 @@ ssdp.circle(10, 32, 7, solid=True, id="ball")
 while True:
     ssdp.move("ball", 2, 90)
     time.sleep(0.03)
-
-    if ssdp.get_pixel(127, 32):
-        ssdp.delete("ball")
-        break
 ```
 
 ## Example 2: Smooth Object Movement
@@ -550,7 +564,24 @@ while True:
     time.sleep(0.04)
 ```
 
-## Example 5: Drawing Multiple Objects Together
+## Example 5: Timed Rotation
+
+```python
+import ssdp
+
+ssdp.init()
+
+ssdp.rect(40, 20, 80, 40, id="box")
+
+ssdp.rotate(
+    "box",
+    90,
+    istime=True,
+    time=0.01
+)
+```
+
+## Example 6: Drawing Multiple Objects Together
 
 ```python
 import ssdp
@@ -575,8 +606,8 @@ ssdp.update()
 - Object IDs should be unique when you want to manage objects independently.
 - `clear()` removes all objects, including pending operations.
 - Drawing operations with `autoupdate=False` are not displayed until `update()` is called.
-- Rotating an object changes its stored geometry.
-- Rotation is currently supported for rectangles, lines, triangles, and polygons.
+- Rotation is supported for rectangles, triangles, regular polygons, and custom polygons.
+- Movement supports text, pixels, lines, rectangles, circles, triangles, and polygons.
 
 # License
 
