@@ -1,3 +1,4 @@
+
 import machine
 import framebuf
 import math
@@ -23,6 +24,7 @@ class SSDP:
 
         self.objects = []
         self.pending = []
+        self.rotations = {}
 
         self._replaying = False
 
@@ -57,6 +59,7 @@ class SSDP:
 
         self.objects = []
         self.pending = []
+        self.rotations = {}
 
         commands = (
             0xAE, 0x20, 0x00, 0x40, 0xA1, 0xA8,
@@ -115,6 +118,8 @@ class SSDP:
             if obj[0] != object_id
         ]
 
+        self.rotations.pop(object_id, None)
+
         if autoupdate:
             self._render_and_send()
 
@@ -122,15 +127,94 @@ class SSDP:
 
         self.objects = []
         self.pending = []
+        self.rotations = {}
 
         if self.display is not None:
 
             self.display.fill(0)
             self._send_buffer()
 
+    def _rotate_point(self, px, py, cx, cy, angle):
+
+        angle = math.radians(angle)
+
+        dx = px - cx
+        dy = py - cy
+
+        nx = cx + dx * math.cos(angle) - dy * math.sin(angle)
+        ny = cy + dx * math.sin(angle) + dy * math.cos(angle)
+
+        return int(round(nx)), int(round(ny))
+
     def _draw_object(self, obj):
 
         object_id, method, args = obj
+
+        angle = self.rotations.get(object_id, 0)
+
+        if angle and method in ("rect", "trg", "polygon", "_custom_polygon"):
+
+            if method == "rect":
+
+                x1, y1, x2, y2, solid = args
+
+                vertices = [
+                    (x1, y1),
+                    (x2, y1),
+                    (x2, y2),
+                    (x1, y2)
+                ]
+
+                cx = (x1 + x2) / 2
+                cy = (y1 + y2) / 2
+
+            elif method == "trg":
+
+                x1, y1, x2, y2, x3, y3, solid = args
+
+                vertices = [
+                    (x1, y1),
+                    (x2, y2),
+                    (x3, y3)
+                ]
+
+                cx = sum(p[0] for p in vertices) / 3
+                cy = sum(p[1] for p in vertices) / 3
+
+            elif method == "polygon":
+
+                points, x, y, radius, solid = args
+
+                vertices = []
+
+                for i in range(points):
+
+                    a = math.radians(
+                        -90 + (360 / points) * i
+                    )
+
+                    vertices.append((
+                        int(x + radius * math.cos(a)),
+                        int(y + radius * math.sin(a))
+                    ))
+
+                cx = x
+                cy = y
+
+            else:
+
+                vertices, solid = args
+
+                cx = sum(p[0] for p in vertices) / len(vertices)
+                cy = sum(p[1] for p in vertices) / len(vertices)
+
+            rotated = [
+                self._rotate_point(px, py, cx, cy, angle)
+                for px, py in vertices
+            ]
+
+            self._custom_polygon_draw(rotated, solid)
+            return
 
         if method == "write":
 
@@ -149,7 +233,8 @@ class SSDP:
 
             getattr(self, method)(
                 *args,
-                autoupdate=False
+                autoupdate=False,
+                id=object_id
             )
 
     def _render_and_send(self):
@@ -570,138 +655,55 @@ class SSDP:
                 )
 
     def rotate(self, object_id, amountofrotation,
-               autoupdate=True):
+               autoupdate=True, istime=False, time=0.01):
 
         if object_id is None:
             return
 
-        angle = math.radians(amountofrotation)
+        found = any(
+            obj[0] == object_id
+            for obj in self.objects + self.pending
+        )
 
-        cos_a = math.cos(angle)
-        sin_a = math.sin(angle)
+        if not found:
+            return
 
-        def rotate_point(px, py, cx, cy):
+        direction = 1 if amountofrotation >= 0 else -1
+        steps = int(abs(amountofrotation))
+        remainder = abs(amountofrotation) - steps
 
-            dx = px - cx
-            dy = py - cy
+        if istime:
 
-            nx = cx + dx * cos_a - dy * sin_a
-            ny = cy + dx * sin_a + dy * cos_a
+            for _ in range(steps):
 
-            return (
-                int(round(nx)),
-                int(round(ny))
-            )
-
-        def transform(obj):
-
-            oid, method, args = obj
-
-            if oid != object_id:
-                return obj
-
-            vertices = []
-            solid = False
-
-            if method == "rect":
-
-                x1, y1, x2, y2, solid = args
-
-                vertices = [
-                    (x1, y1),
-                    (x2, y1),
-                    (x2, y2),
-                    (x1, y2)
-                ]
-
-                cx = (x1 + x2) / 2
-                cy = (y1 + y2) / 2
-
-            elif method == "line":
-
-                x1, y1, x2, y2, thickness = args
-
-                cx = (x1 + x2) / 2
-                cy = (y1 + y2) / 2
-
-                p1 = rotate_point(x1, y1, cx, cy)
-                p2 = rotate_point(x2, y2, cx, cy)
-
-                return (
-                    oid,
-                    "line",
-                    (
-                        p1[0], p1[1],
-                        p2[0], p2[1],
-                        thickness
-                    )
+                self.rotations[object_id] = (
+                    self.rotations.get(object_id, 0) + direction
                 )
 
-            elif method == "trg":
+                if autoupdate:
+                    self._render_and_send()
 
-                x1, y1, x2, y2, x3, y3, solid = args
+                _time.sleep(max(0, time))
 
-                vertices = [
-                    (x1, y1),
-                    (x2, y2),
-                    (x3, y3)
-                ]
+            if remainder:
 
-                cx = sum(p[0] for p in vertices) / 3
-                cy = sum(p[1] for p in vertices) / 3
+                self.rotations[object_id] = (
+                    self.rotations.get(object_id, 0)
+                    + direction * remainder
+                )
 
-            elif method == "polygon":
+                if autoupdate:
+                    self._render_and_send()
 
-                points, x, y, radius, solid = args
+        else:
 
-                vertices = []
-
-                for i in range(points):
-
-                    a = math.radians(
-                        -90 + (360 / points) * i
-                    )
-
-                    vertices.append((
-                        int(x + radius * math.cos(a)),
-                        int(y + radius * math.sin(a))
-                    ))
-
-                cx = x
-                cy = y
-
-            elif method == "_custom_polygon":
-
-                vertices, solid = args
-
-                cx = sum(p[0] for p in vertices) / len(vertices)
-                cy = sum(p[1] for p in vertices) / len(vertices)
-
-            else:
-
-                return obj
-
-            rotated = [
-                rotate_point(px, py, cx, cy)
-                for px, py in vertices
-            ]
-
-            return (
-                oid,
-                "_custom_polygon",
-                (rotated, solid)
+            self.rotations[object_id] = (
+                self.rotations.get(object_id, 0)
+                + amountofrotation
             )
 
-        self.objects = [
-            transform(obj) for obj in self.objects
-        ]
-
-        self.pending = [
-            transform(obj) for obj in self.pending
-        ]
-
-        if autoupdate:
-            self._render_and_send()
+            if autoupdate:
+                self._render_and_send()
 
     def move(self, object_id, distance, angle,
              autoupdate=True, istime=False, time=0.01):
@@ -831,3 +833,4 @@ trg = _ssdp.trg
 polygon = _ssdp.polygon
 rotate = _ssdp.rotate
 move = _ssdp.move
+
