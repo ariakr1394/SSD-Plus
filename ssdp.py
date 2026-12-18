@@ -1,9 +1,8 @@
-# SSD+ Driver and Graphics Engine
-
 import machine
 import framebuf
 import math
 import time as _time
+
 
 class SSDP:
 
@@ -788,13 +787,11 @@ class SSDP:
             if autoupdate:
                 self._render_and_send()
 
-        # Normal movement
         if not istime:
 
             apply_move(total_dx, total_dy)
             return
 
-        # Animated movement
         steps = max(1, int(round(abs(distance))))
 
         previous_x = 0
@@ -815,8 +812,6 @@ class SSDP:
 
             _time.sleep(max(0, time))
 
-
-# Global instance
 
 _ssdp = SSDP()
 
