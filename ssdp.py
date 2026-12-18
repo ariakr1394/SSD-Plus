@@ -1,4 +1,3 @@
-
 import machine
 import framebuf
 import math
@@ -25,6 +24,7 @@ class SSDP:
         self.objects = []
         self.pending = []
         self.rotations = {}
+        self.hidden = set()
 
         self._replaying = False
 
@@ -60,6 +60,7 @@ class SSDP:
         self.objects = []
         self.pending = []
         self.rotations = {}
+        self.hidden = set()
 
         commands = (
             0xAE, 0x20, 0x00, 0x40, 0xA1, 0xA8,
@@ -119,6 +120,32 @@ class SSDP:
         ]
 
         self.rotations.pop(object_id, None)
+        self.hidden.discard(object_id)
+
+        if autoupdate:
+            self._render_and_send()
+
+    def hide(self, object_id, autoupdate=True):
+
+        found = any(
+            obj[0] == object_id
+            for obj in self.objects
+        )
+
+        if not found:
+            return
+
+        self.hidden.add(object_id)
+
+        if autoupdate:
+            self._render_and_send()
+
+    def show(self, object_id, autoupdate=True):
+
+        if object_id not in self.hidden:
+            return
+
+        self.hidden.remove(object_id)
 
         if autoupdate:
             self._render_and_send()
@@ -128,6 +155,7 @@ class SSDP:
         self.objects = []
         self.pending = []
         self.rotations = {}
+        self.hidden = set()
 
         if self.display is not None:
 
@@ -249,6 +277,10 @@ class SSDP:
         try:
 
             for obj in self.objects:
+
+                if obj[0] in self.hidden:
+                    continue
+
                 self._draw_object(obj)
 
         finally:
@@ -822,6 +854,8 @@ write = _ssdp.write
 update = _ssdp.update
 clear = _ssdp.clear
 delete = _ssdp.delete
+hide = _ssdp.hide
+show = _ssdp.show
 on = _ssdp.on
 off = _ssdp.off
 pixel = _ssdp.pixel
