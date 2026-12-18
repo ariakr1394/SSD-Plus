@@ -20,6 +20,7 @@ It provides a simple API for drawing shapes, displaying text, managing graphical
 - Horizontal and vertical text rendering.
 - Object identification and management using IDs.
 - Individual object deletion.
+- Object visibility control.
 - Automatic and manual display updates.
 - Object movement using distance and direction.
 - Timed movement animations.
@@ -65,7 +66,7 @@ Default Raspberry Pi Pico I2C configuration:
 | SCL     | GP17              |
 | SDA     | GP16              |
 
-\<text>Default I2C address: `0x3C`\</text>
+Default I2C address: `0x3C`
 
 ---
 
@@ -412,7 +413,7 @@ ssdp.polygon(8, 64, 32, 20)
 
 SSD+ allows graphical objects to be identified using IDs.
 
-IDs make it possible to move, rotate, or delete objects after drawing them.
+IDs make it possible to move, rotate, hide, show, or delete objects after drawing them.
 
 **Example:**
 
@@ -425,10 +426,10 @@ ssdp.circle(80, 30, 15, id="ball")
 
 Deletes objects associated with a specified ID.
 
-| Parameter    | Type      | Requirement | Default | Description         |
-| ------------ | --------- | ----------- | ------- | ------------------- |
-| `object_id`  | str / any | Required    | —       | ID of the object    |
-| `autoupdate` | bool      | Optional    | `True`  | Refresh the display |
+| Parameter    | Type      | Requirement | Default | Description      |
+| ------------ | --------- | ----------- | ------- | ---------------- |
+| `object_id`  | str / any | Required    | —       | ID of the object |
+| `autoupdate` | bool      | Optional    | `True`  | Refresh display  |
 
 **Example:**
 
@@ -443,6 +444,84 @@ ssdp.delete("ball", autoupdate=False)
 ```
 
 If multiple objects share the same ID, all matching objects are deleted.
+
+### `hide(object_id, autoupdate=True)`
+
+Hides an object from the display without deleting it.
+
+The object remains stored in the graphics engine and can be displayed again using `show()`.
+
+| Parameter    | Type      | Requirement | Default | Description      |
+| ------------ | --------- | ----------- | ------- | ---------------- |
+| `object_id`  | str / any | Required    | —       | ID of the object |
+| `autoupdate` | bool      | Optional    | `True`  | Refresh display  |
+
+**Example:**
+
+```python
+ssdp.rect(10, 10, 50, 50, id="box")
+
+ssdp.hide("box")
+```
+
+Hide without immediately refreshing:
+
+```python
+ssdp.hide("box", autoupdate=False)
+```
+
+### `show(object_id, autoupdate=True)`
+
+Makes a previously hidden object visible again.
+
+The object is restored using its stored graphical data.
+
+| Parameter    | Type      | Requirement | Default | Description      |
+| ------------ | --------- | ----------- | ------- | ---------------- |
+| `object_id`  | str / any | Required    | —       | ID of the object |
+| `autoupdate` | bool      | Optional    | `True`  | Refresh display  |
+
+**Example:**
+
+```python
+ssdp.show("box")
+```
+
+Show without immediately refreshing:
+
+```python
+ssdp.show("box", autoupdate=False)
+```
+
+### Hide and Show Example
+
+```python
+import ssdp
+import time
+
+ssdp.init()
+
+ssdp.rect(20, 15, 100, 50, id="box")
+ssdp.write("SSD+", 40, 28, id="text")
+
+time.sleep(2)
+
+ssdp.hide("box")
+ssdp.hide("text")
+
+time.sleep(2)
+
+ssdp.show("box")
+ssdp.show("text")
+```
+
+**Notes:**
+
+- `hide()` does not delete the object.
+- `show()` makes a hidden object visible again.
+- Both functions require an object ID.
+- Multiple objects sharing the same ID are managed together.
+- Objects must be registered in the graphics engine before they can be hidden or shown.
 
 ### `clear()`
 
@@ -464,18 +543,20 @@ SSD+ supports automatic and manual display updates.
 
 ### `autoupdate`
 
-Drawing functions use this optional parameter.
+Drawing and object-management functions use this optional parameter.
 
-| Value   | Behavior                                |
-| ------- | --------------------------------------- |
-| `True`  | Immediately refreshes the display       |
-| `False` | Adds the operation to the pending queue |
+| Value   | Behavior                                    |
+| ------- | ------------------------------------------- |
+| `True`  | Immediately refreshes the display           |
+| `False` | Defers the display refresh until `update()` |
 
 **Example:**
 
 ```python
 ssdp.rect(10, 10, 50, 50, autoupdate=False)
 ssdp.circle(80, 30, 15, autoupdate=False)
+
+ssdp.update()
 ```
 
 ### `update()`
@@ -715,6 +796,24 @@ ssdp.line(5, 32, 122, 32, autoupdate=False)
 ssdp.update()
 ```
 
+## 6. Hide and Show Animation
+
+```python
+import time
+import ssdp
+
+ssdp.init()
+
+ssdp.circle(64, 32, 15, solid=True, id="ball")
+
+while True:
+    ssdp.hide("ball")
+    time.sleep(1)
+
+    ssdp.show("ball")
+    time.sleep(1)
+```
+
 ---
 
 # Important Notes
@@ -727,7 +826,10 @@ ssdp.update()
 - Object IDs should be unique when objects need independent management.
 - Multiple objects can share an ID and will be managed together.
 - `clear()` removes all registered and pending objects.
-- Operations with `autoupdate=False` remain pending until `update()` is called.
+- `hide()` makes an object invisible without deleting it.
+- `show()` makes a previously hidden object visible again.
+- Objects must be registered before they can be hidden or shown.
+- Operations with `autoupdate=False` defer the display refresh until `update()` is called.
 - Rotation is supported for rectangles, triangles, regular polygons, and custom polygons.
 - Movement supports text, pixels, lines, rectangles, circles, triangles, and polygons.
 - Timed animations use delays between individual movement or rotation steps.
